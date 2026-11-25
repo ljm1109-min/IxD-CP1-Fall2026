@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plant Growth System</title>
+    <style>
+        body {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            font-family: sans-serif;
+            line-height: 1.6;
+        }
+        img {
+            max-width: 100%;
+            border: 1px solid #ccc;
+        }
+        section {
+            margin-bottom: 48px;
+        }
+        table {
+            border-collapse: collapse;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px 10px;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <h1>Plant Growth System</h1>
+
+    <section>
+        <h2>Intent</h2>
+        <p>
+            I wanted to model how plants grow in response to their environment. Every plant in this
+            system follows the same simple rules, but each one grows into a different shape depending
+            on how much sunlight and water it receives. The user does not shape the plants directly.
+            Instead, they change the environment by moving the sun, adjusting its strength, and making
+            it rain, and the plants respond to those conditions over time.
+        </p>
+    </section>
+
+    <section>
+        <h2>UML Diagram</h2>
+        <img src="images/uml.png" alt="UML class diagram with Sun, Water, Plant and Branch classes">
+        <p>
+            The system has four classes. The <strong>Sun</strong> gives light to each plant, and
+            <strong>Water</strong> drops are absorbed by plants when they reach the ground.
+            A <strong>Plant</strong> starts as a seed and holds all of its <strong>Branches</strong>.
+            The stem is the first branch, and when a branch is fully grown it splits into two smaller branches.
+        </p>
+    </section>
+
+    <section>
+        <h2>Flowchart</h2>
+        <img src="images/prototypeflowchart.png" alt="Flowchart of what happens every frame and how user input affects the system">
+        <p>
+            Every frame, the water drops fall and are absorbed, then each plant checks whether it is still
+            a seed, whether it has water, and how much light it gets before growing and splitting its branches.
+            User input changes the sun and the water, which changes how the plants grow.
+        </p>
+    </section>
+
+    <section>
+        <h2>Emergent Property</h2>
+        <p>
+            All plants start from identical seeds with the same rules. Because each plant gets a different
+            amount of light depending on where the sun is, and a different amount of water depending on where
+            it rains, no two plants end up looking the same. Plants near the sun grow tall and bend toward it,
+            while plants far from the sun or without enough water stay small.
+        </p>
+    </section>
+
+    <section>
+        <h2>Process</h2>
+        <p>
+            My first idea had five parts: seed, stem, branch, sunlight, and water. While planning the UML diagram,
+            I made sunlight and water into objects you can see and interact with, instead of just numbers, so the
+            relationships between the elements are visible. I also combined the stem and branch into one Branch
+            class, because a stem is simply the first branch.
+        </p>
+        <p>
+            I planted several seeds instead of one, so the differences between plants show up side by side.
+            Following what we did in class, I put each class in its own file, so each box in the UML diagram
+            matches one file in the code.
+        </p>
+    </section>
+
+    <section>
+        <h2>Working with an LLM</h2>
+        <p>
+            I built this sketch with help from Claude. These are the functions and techniques in my code
+            that we had not covered in class:
+        </p>
+        <table>
+            <tr><th>Function</th><th>What it does in my sketch</th></tr>
+            <tr><td><code>map()</code></td><td>Turns the distance between a plant and the sun into a growth speed, and places the seeds along the ground</td></tr>
+            <tr><td><code>constrain()</code>, <code>min()</code>, <code>max()</code></td><td>Keep values inside a range, such as keeping the sun in the sky</td></tr>
+            <tr><td><code>filter()</code></td><td>Removes water drops that reached the ground</td></tr>
+            <tr><td><code>mouseDragged()</code>, <code>keyPressed()</code></td><td>Drag the sun and press R to replant</td></tr>
+            <tr><td><code>copy()</code></td><td>Copies a vector so each new branch gets its own starting point</td></tr>
+        </table>
+    </section>
+
+    <section>
+        <h2>Final Sketch</h2>
+        <iframe src="index.html" width="820" height="700"></iframe>
+        <ul>
+            <li><strong>Click the sky</strong> to make it rain. Seeds need water to sprout and keep growing.</li>
+            <li><strong>Drag the sun</strong> to move it. Plants closer to the sun grow faster and lean toward it.</li>
+            <li><strong>Move the slider</strong> to change how strong the sunlight is.</li>
+            <li><strong>Press R</strong> to plant new seeds.</li>
+        </ul>
+    </section>
+</body>
+</html>
