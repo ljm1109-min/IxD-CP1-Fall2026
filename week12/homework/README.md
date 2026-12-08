@@ -1,6 +1,6 @@
 # Art Style Explorer — Project Proposal
 
-Dec 8, 2026 · @Joon
+Min Lee · Dec 8, 2026
 
 ## Concept
 
@@ -15,7 +15,7 @@ Art Style Explorer is an art-history companion for kids: point a phone camera at
 
 Six frames follow one child from a question at home to a style hunt in the museum; frames 1–5 are the prototype, frame 6 is the future vision.
 
-&#91;image: Hand-drawn storyboard, six frames\]
+![Hand-drawn storyboard, six frames](images/storyboard-sketch.jpg)
 
 1. **What style is this?** She wonders about a painting on the wall at home.
 2. **Hold it up.** She points the phone camera at the painting.
@@ -42,7 +42,7 @@ Each class now has 6–7 images. Rejected on purpose: Van Gogh and Seurat (Post-
 
 The first Teachable Machine model is trained and already reacts to a real painting: a framed portrait from home read as Baroque 99% on the webcam.
 
-&#91;image: Teachable Machine with four style classes; a framed portrait on the webcam reads Baroque 99%\]
+![Teachable Machine with four style classes; a framed portrait on the webcam reads Baroque 99%](images/teachable-machine-test.jpg)
 
 How it works:
 
@@ -59,7 +59,7 @@ Observed so far: the portrait in the test is probably not Baroque, which suggest
 
 The first prototype runs the trained model in p5.js and writes the closest style on the live webcam image, for example "Baroque".
 
-&#91;image: p5.js sketch running: a framed portrait held to the webcam is labelled Baroque\]
+![p5.js sketch running: a framed portrait held to the webcam is labelled Baroque](images/p5-prototype.jpg)
 
 - Model: [Teachable Machine model](https://teachablemachine.withgoogle.com/models/4A9rd8Kcz/) with four classes (Baroque, Impressionism, Cubism, Pop Art)
 - Sketch: [p5.js sketch](https://editor.p5js.org/ljm1109-min/full/pVsH-ohXg)
@@ -101,9 +101,7 @@ function handleResult(results) {
 
 Next version: show all four styles as bars (storyboard frame 4) and add a Nothing class.
 
-## Questions for the 1:1 and next steps
-
-Questions:
+## Questions for the 1:1
 
 - Does holding up a real painting meet the brief of an experience controlled by real-world objects?
 - Should I keep four styles, or narrow to three for better accuracy?
