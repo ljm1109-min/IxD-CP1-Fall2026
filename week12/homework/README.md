@@ -1,6 +1,7 @@
 # Art Style Explorer — Project Proposal
 
 Min Lee · Dec 8, 2026
+https://ljm1109-min.github.io/IxD-CP1-Fall2026/week12/homework/
 
 ## Concept
 
