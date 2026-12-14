@@ -1,7 +1,7 @@
 let classifier
 let imageModelURL = 'https://teachablemachine.withgoogle.com/models/VNGjnTTIK/'
 let video
-let textLabel = "Wait please"
+let textLabel = "Show me a painting"
 
 let screen = "start"
 let bg = "#FBF3EC"
@@ -9,18 +9,20 @@ let ink = "#0F3D2A"
 
 function setup() {
   createCanvas(480, 720)
-    startClassifier()         
-}
 
-async function startClassifier() {
-  classifier = await ml5.imageClassifier(imageModelURL + "model.json")
 
   video = createCapture({ video: { facingMode: "environment" }, audio: false })
   video.size(640, 480)
   video.hide()
 
+  startClassifier()        
+}
+
+async function startClassifier() {
+  classifier = await ml5.imageClassifier(imageModelURL + "model.json")
   classifier.classifyStart(video, handleResult)
 }
+
 function draw() {
   if (screen === "start") {
     drawStart()
@@ -91,9 +93,7 @@ function drawScan() {
   drawCorners(fx - 14, fy - 14, fw + 28, fh + 28, 30)
 
   let label = textLabel
-  if (label === "Others") {
-    label = "Show me a painting"
-  }
+ 
   textFont("Fraunces")
   textSize(30)
   textAlign(CENTER, CENTER)
@@ -132,5 +132,14 @@ function mousePressed() {
 
 function handleResult(results) {
   console.log(results)
-  textLabel = results[0].label
+
+
+  let bestStyle = results.find(r => r.label !== "Others")
+  let others = results.find(r => r.label === "Others")
+
+  if (others && others.confidence > 0.8) {
+    textLabel = "Others"
+  } else {
+    textLabel = bestStyle.label
+  }
 }
