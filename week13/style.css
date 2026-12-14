@@ -5,6 +5,7 @@ html, body {
 }
 canvas {
   display: block;
-  width: 100vw !important;
+  margin: 0 auto;
+  width: min(100vw, calc(100vh * 480 / 720)) !important;
   height: auto !important;
 }
