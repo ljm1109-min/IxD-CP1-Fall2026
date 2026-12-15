@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Style Spotter — Show and Tell</title>
-<meta name="claude:search" content="A one-page scrolling show-and-tell for Style Spotter, a phone app that names the art style of a painting held up to the camera. It walks through the idea, a proof of concept, data, screen design, a library test and the next iteration, with photos, phone mock-ups, videos and a QR code. Cream background, dark green serif type, like a project case study.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
@@ -17,7 +16,7 @@
     --card: #F4E9DF;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-snap-type: y mandatory; scroll-behavior: smooth; }
   body {
     margin: 0; background: var(--bg); color: var(--ink);
     font-family: "DM Sans", system-ui, sans-serif; font-size: 19px; line-height: 1.5;
@@ -29,15 +28,14 @@
   a { color: var(--ink); }
   code, pre { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
 
-  main { max-width: 1240px; margin: 0 auto; }
   section {
-    padding: 96px 6vw; display: flex; flex-direction: column;
-    border-bottom: 1px solid var(--line);
+    min-height: 100vh; scroll-snap-align: start;
+    padding: 72px 7vw 56px; display: flex; flex-direction: column; justify-content: center;
+    position: relative; border-bottom: 1px solid var(--line);
   }
-  #title { min-height: 88vh; justify-content: center; }
   .tag {
     display: inline-block; font-size: 13px; letter-spacing: .08em; text-transform: uppercase;
-    padding: 0; margin-bottom: 14px; font-weight: 500; align-self: flex-start;
+    border: 1.5px solid var(--ink); padding: 3px 10px; margin-bottom: 18px; font-weight: 500; align-self: flex-start;
   }
   .lede { font-size: 21px; max-width: 620px; color: var(--ink); }
   .muted { color: var(--soft); }
@@ -59,22 +57,17 @@
     font-size: clamp(64px, 11vw, 150px); line-height: 1.02; text-align: left; }
   .wordmark .l1 { display: block; transform: translateX(-0.45em); }
   .wordmark .l2 { display: block; transform: translateX(0.35em); }
-  .wordmark svg { position: absolute; width: 0.55em; top: 0.17em; left: 1.82em; }
+  .wordmark svg { position: absolute; width: 0.55em; top: -0.08em; left: 2.02em; }
   #title .lede { margin: 36px auto 6px; text-align: center; }
   .byline { font-size: 15px; color: var(--soft); }
 
   /* phones */
-  .phones { display: flex; gap: 22px; justify-content: center; align-items: flex-start; }
+  .phones { display: flex; gap: 22px; justify-content: center; align-items: flex-end; }
   .phone { width: 210px; flex: none; }
   .phone img, .phone video { border-radius: 22px; border: 6px solid #1d1d1d; }
   .refs { display: flex; gap: 12px; }
   .refs figure { width: 92px; }
 
-  .rowtitle { margin: 34px 0 14px; font-size: 20px; }
-  .row { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
-  .row figure img { height: 480px; width: auto; border-radius: 10px; }
-  .row figure.mock img { border-radius: 30px; border: 7px solid #1d1d1d; }
-  .mockv img, .mockv video { aspect-ratio: 1170 / 2532; object-fit: cover; border-radius: 30px !important; border: 7px solid #1d1d1d !important; }
   /* data bars */
   .bars { margin-top: 18px; }
   .bar { display: grid; grid-template-columns: 120px 1fr 48px; align-items: center; gap: 12px; margin: 9px 0; font-size: 16px; }
@@ -98,18 +91,24 @@
   #try img.qr { width: 240px; margin: 26px auto 10px; display: block; }
   .links { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 20px; font-size: 16px; }
 
+  /* nav */
+  nav.dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 10px; z-index: 5; }
+  nav.dots a { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink); display: block; }
+  nav.dots a.on { background: var(--ink); }
+  .count { position: fixed; top: 20px; right: 26px; font-size: 13px; color: var(--soft); z-index: 5; font-variant-numeric: tabular-nums; }
 
   @media (max-width: 860px) {
     .g2, .g2r, .story { grid-template-columns: 1fr; }
     section { padding: 64px 6vw 48px; }
     .phone { width: 42vw; }
-    .row figure img { height: 300px; }
+    nav.dots, .count { display: none; }
   }
 </style>
 </head>
 <body>
 
-<main>
+<div class="count" id="count">1 / 9</div>
+<nav class="dots" id="dots"></nav>
 
 <!-- 1 -->
 <section id="title">
@@ -123,7 +122,7 @@
     </svg>
   </div>
   <p class="lede">Point a phone at a real painting. Find out which art style it is closest to.</p>
-  <p class="byline">Min Lee</p>
+  <p class="byline">Min Lee · IxD CP1 · Fall 2026 · p5.js + ml5.js + Teachable Machine</p>
 </section>
 
 <!-- 2 -->
@@ -131,9 +130,9 @@
   <div class="grid g2">
     <div>
       <span class="tag">The idea</span>
-      <h2>A style hunt</h2>
+      <h2>A style hunt for kids</h2>
       <ul class="clean">
-        <li><b>Who:</b> it started with my daughter, who loves art history. It works for anyone curious about a painting.</li>
+        <li><b>Who:</b> my daughter, who loves art history, and kids like her.</li>
         <li><b>The controller:</b> a real painting at home, in a book or in a museum.</li>
         <li><b>The answer:</b> the closest of four styles: Baroque, Impressionism, Cubism, Pop Art.</li>
       </ul>
@@ -147,31 +146,30 @@
 
 <!-- 3 -->
 <section>
-  <span class="tag">Proof of concept</span>
-  <h2>A first try-out: does the idea work?</h2>
+  <span class="tag">Iteration 1 · first prototype</span>
+  <h2>It works, but for the wrong reasons</h2>
   <div class="grid g2r">
     <figure class="shadow">
       <img src="media/v1-p5.jpg" alt="p5.js sketch labelling a framed portrait as Baroque">
-      <figcaption>p5.js + ml5.js with a Teachable Machine model: a quick test with 4 classes and 6–7 images each.</figcaption>
+      <figcaption>p5.js + ml5.js with a Teachable Machine model: 4 classes, only 6–7 images each.</figcaption>
     </figure>
     <div>
       <p class="lede">A framed portrait from home read <b>Baroque 99%</b>.</p>
-      <p>The portrait probably isn't Baroque, and the background wasn't dark. The model was most likely matching the overall shape of the figure, a pose that many Baroque portraits share.</p>
+      <p>The portrait probably isn't Baroque. The model was reacting to the dark tone and the old gold frame.</p>
       <p>With the camera covered, it still said <b>Baroque 55%</b>. It always has to pick something.</p>
-      <p class="muted">This was a small test to check that the idea works at all. It did, and it showed the next step: much more data for more accurate results.</p>
+      <p class="muted">Learned: too little data, and no answer for "this isn't one of my styles".</p>
     </div>
   </div>
 </section>
 
 <!-- 4 -->
 <section>
-  <span class="tag">Iteration 1 | technical implementation</span>
+  <span class="tag">Iteration 2 · data</span>
   <h2>More data, not fewer classes</h2>
   <div class="grid g2">
     <div>
-      <p>Feedback from class: accuracy comes from more examples. So I downloaded about <b>3,400 images</b> from WikiArt style pages, around 850 per style.</p>
-      <p>Then I sorted them with help from Claude (AI): duplicates removed, everything resized, and sketches, sculptures, logos and off-style works filtered out.</p>
-      <p>The rejects, plus some minimalist works, became a fifth class, <b>Others</b>.</p>
+      <p>Feedback from class: accuracy comes from more examples. So I scraped WikiArt style pages, removed duplicates, resized everything, and culled by hand: sketches, sculptures, logos and off-style works came out.</p>
+      <p>The rejects became a fifth class, <b>Others</b>.</p>
       <div class="bars">
         <div class="bar"><span>Baroque</span><span class="track"><span class="fill" style="width:93%"></span></span><span class="n">362</span></div>
         <div class="bar"><span>Impressionism</span><span class="track"><span class="fill" style="width:91%"></span></span><span class="n">353</span></div>
@@ -179,8 +177,7 @@
         <div class="bar"><span>Pop Art</span><span class="track"><span class="fill" style="width:88%"></span></span><span class="n">341</span></div>
         <div class="bar"><span>Others</span><span class="track"><span class="fill" style="width:83%;opacity:.55"></span></span><span class="n">322</span></div>
       </div>
-      <p class="total" style="margin:18px 0 0">3,400 → 1,766</p>
-      <p class="muted">images downloaded → images kept for training</p>
+      <p class="muted" style="margin-top:14px"><span class="total">~25 → 1,766</span> training images</p>
     </div>
     <figure class="shadow">
       <img src="media/v2-teachable.jpg" alt="Teachable Machine with five classes and hundreds of samples each">
@@ -191,33 +188,36 @@
 
 <!-- 5 -->
 <section>
-  <span class="tag">Iteration 2 | look and feel</span>
-  <h2>Designing the screens</h2>
-  <p class="lede" style="max-width:820px">Inspiration: the warm nude colour of Pi and the centred serif wordmark of Artsy. A deep green for the ink, Fraunces for the type. Two screens, one job: <b>tap, point, read</b>.</p>
-  <h3 class="rowtitle">Inspiration and sketch</h3>
-  <div class="row">
-    <figure><img src="media/ref-pi.jpg" alt="Pi app reference"><figcaption>Pi</figcaption></figure>
-    <figure><img src="media/ref-artsy.jpg" alt="Artsy app reference"><figcaption>Artsy</figcaption></figure>
-    <figure><img src="media/ui-sketch.jpg" alt="Hand sketch of start and scan screens"><figcaption>My sketch</figcaption></figure>
-  </div>
-  <h3 class="rowtitle">Final screens</h3>
-  <div class="row">
-    <figure class="mock"><img src="media/ui-start.jpg" alt="Start screen: Style Spotter wordmark and Tap to start"><figcaption>Start</figcaption></figure>
-    <figure class="mock"><img src="media/ui-scan.jpg" alt="Scan screen labelling an abstract painting in a book Cubism"><figcaption>Scan</figcaption></figure>
+  <span class="tag">Iteration 3 · look and feel</span>
+  <h2>Calm, like a museum label</h2>
+  <div class="grid g2">
+    <div>
+      <p>Inspiration: the warm nude colour of Pi and the centred serif wordmark of Artsy. A deep green for the ink, Fraunces for the type.</p>
+      <p>Two screens, one job: <b>tap, point, read</b>. The scan corners tell her where to put the painting; the box reads like a wall label.</p>
+      <div class="refs">
+        <figure><img src="media/ref-pi.jpg" alt="Pi app reference"><figcaption>Pi</figcaption></figure>
+        <figure><img src="media/ref-artsy.jpg" alt="Artsy app reference"><figcaption>Artsy</figcaption></figure>
+        <figure style="width:150px"><img src="media/ui-sketch.jpg" alt="Hand sketch of start and scan screens"><figcaption>Sketch</figcaption></figure>
+      </div>
+    </div>
+    <div class="phones">
+      <figure class="phone"><img src="media/ui-start.jpg" alt="Start screen: Style Spotter wordmark and Tap to start"><figcaption>Start</figcaption></figure>
+      <figure class="phone"><img src="media/museum-popart-screen.jpg" alt="Scan screen labelling a red artwork Pop Art"><figcaption>Scan</figcaption></figure>
+    </div>
   </div>
 </section>
 
 <!-- 6 -->
 <section>
-  <span class="tag">Role in life | library test</span>
+  <span class="tag">Role in life · museum test</span>
   <h2>She used it on her own</h2>
   <div class="grid g2r">
     <div class="phones">
-      <figure class="phone mockv"><video src="media/museum-popart.mp4" poster="media/museum-popart-poster.jpg" muted loop playsinline preload="metadata"></video><figcaption>In the library</figcaption></figure>
-      <figure class="phone mockv"><img src="media/museum-popart-screen.jpg" alt="Phone screen reading Pop Art"><figcaption>What she saw</figcaption></figure>
+      <figure class="phone"><video src="media/museum-popart.mp4" poster="media/museum-popart-poster.jpg" muted loop playsinline preload="metadata"></video></figure>
+      <figure class="phone"><img src="media/museum-popart-screen.jpg" alt="Phone screen reading Pop Art"></figure>
     </div>
     <div>
-      <p class="lede">I put the live app on GitHub Pages and took it to a library with my daughter.</p>
+      <p class="lede">I put the live app on GitHub Pages and took it to a museum with my daughter.</p>
       <p>She held the phone up, stepped closer until the work filled the corners, and read the answer.</p>
       <p>On a red flag-motif piece, it said <b>Pop Art</b>. Correct.</p>
     </div>
@@ -226,17 +226,17 @@
 
 <!-- 7 -->
 <section>
-  <span class="tag">Iteration 3 | role in life</span>
+  <span class="tag">Iteration 4 · the message</span>
   <div class="vs"><span class="box old">Show me a painting</span> → <span class="box">Others</span></div>
   <div class="grid g2r">
     <div class="phones">
-      <figure class="phone mockv"><video src="media/library-watercolor.mp4" poster="media/library-watercolor-poster.jpg" muted loop playsinline preload="metadata"></video><figcaption>In the library: framed watercolours</figcaption></figure>
-      <figure class="phone mockv"><img src="media/library-watercolor-closeup.jpg" alt="Close-up of the phone: the label reads Show me a painting"><figcaption>The label: Show me a painting</figcaption></figure>
+      <figure class="phone"><img src="media/home-showme.jpg" alt="My Golden Gate painting at home labelled Show me a painting"><figcaption>At home</figcaption></figure>
+      <figure style="width:330px"><img src="media/museum-watercolor.jpg" alt="Framed watercolours in the museum, label still Show me a painting" style="border-radius:6px"><figcaption>In the museum</figcaption></figure>
     </div>
     <div>
       <div class="story">
-        <div><div class="k">Observation</div>Pointing at a painting, she was told "Show me a painting."</div>
-        <div><div class="k">Insight</div>To a child that reads as "the app broke". Libraries and museums are full of work outside four styles.</div>
+        <div><div class="k">Observation</div>Pointing at a painting, she was told to show a painting.</div>
+        <div><div class="k">Insight</div>To a child that reads as "the app broke". A museum is full of work outside four styles.</div>
         <div><div class="k">Change</div>Others, when the model is over 80% sure, is shown as an honest answer.</div>
       </div>
 <pre>let others = results.find(r =&gt; r.label === "Others")
@@ -245,21 +245,25 @@ if (others &amp;&amp; others.confidence &gt; 0.8) {
 } else {
   textLabel = bestStyle.label
 }</pre>
-      <p style="margin-top:12px;font-size:16px"><a href="https://editor.p5js.org/ljm1109-min/sketches/pVsH-ohXg" target="_blank">See the full p5.js code →</a></p>
     </div>
   </div>
 </section>
 
 <!-- 8 -->
 <section>
-  <span class="tag">Next | concept</span>
+  <span class="tag">Next · concept</span>
   <h2>Let the answer feel like a reveal</h2>
   <div class="grid g2r">
     <div class="phones">
-      <figure class="phone mockv"><video src="media/concept-phone.mp4" poster="media/concept-poster.jpg" muted loop playsinline preload="metadata"></video><figcaption>Mock-up, not the live app</figcaption></figure>
+      <figure class="phone"><video src="media/concept-label-shuffle.mp4" poster="media/concept-poster.jpg" muted loop playsinline preload="metadata"></video><figcaption>Mock-up, not the live app</figcaption></figure>
     </div>
     <div>
-      <p class="lede">Right now the label keeps changing between styles and never settles. Next, I want it to lock on one answer: a short shuffle that slows down and stops.</p>
+      <p class="lede">The label shuffles through the styles, slows down and lands on one, here on my own painting at home.</p>
+      <ul class="clean">
+        <li><b>Label shuffle:</b> waiting feels like the app is thinking.</li>
+        <li><b>"Move closer" hint:</b> framed works that fill only part of the view make the answer wobble.</li>
+        <li><b>Style mix bars:</b> storyboard frame 4, because styles blend.</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -271,22 +275,46 @@ if (others &amp;&amp; others.confidence &gt; 0.8) {
   <img class="qr" src="media/qr-app.png" alt="QR code to the Style Spotter app">
   <p class="muted">Open in Safari or Chrome and allow the camera.</p>
   <div class="links">
-    <a href="https://ljm1109-min.github.io/IxD-CP1-Fall2026/week13/" target="_blank">Open the app</a>
-    <a href="https://teachablemachine.withgoogle.com/models/VNGjnTTIK/" target="_blank">Teachable Machine model</a>
-    <a href="https://editor.p5js.org/ljm1109-min/sketches/pVsH-ohXg" target="_blank">p5.js code</a>
+    <a href="../">Open the app</a>
+    <a href="https://teachablemachine.withgoogle.com/models/VNGjnTTIK/">Teachable Machine model</a>
+    <a href="https://editor.p5js.org/ljm1109-min/sketches/pVsH-ohXg">p5.js sketch</a>
   </div>
 </section>
-</main>
 
 <script>
-  // play each video when it scrolls into view, pause when it leaves
+  const sections = [...document.querySelectorAll("section")]
+  const dots = document.getElementById("dots")
+  const count = document.getElementById("count")
+  sections.forEach((s, i) => {
+    const a = document.createElement("a")
+    a.href = "#"
+    a.onclick = e => { e.preventDefault(); s.scrollIntoView() }
+    dots.appendChild(a)
+  })
+  let current = 0
   const io = new IntersectionObserver(entries => {
     entries.forEach(en => {
-      if (en.isIntersecting) { en.target.play().catch(() => {}) }
-      else { en.target.pause() }
+      const v = en.target.querySelectorAll("video")
+      if (en.isIntersecting) {
+        current = sections.indexOf(en.target)
+        count.textContent = (current + 1) + " / " + sections.length
+        ;[...dots.children].forEach((d, i) => d.classList.toggle("on", i === current))
+        v.forEach(x => { x.currentTime = 0; x.play().catch(() => {}) })
+      } else {
+        v.forEach(x => x.pause())
+      }
     })
-  }, { threshold: 0.4 })
-  document.querySelectorAll("video").forEach(v => io.observe(v))
+  }, { threshold: 0.55 })
+  sections.forEach(s => io.observe(s))
+
+  document.addEventListener("keydown", e => {
+    if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) {
+      e.preventDefault(); sections[Math.min(current + 1, sections.length - 1)].scrollIntoView()
+    }
+    if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) {
+      e.preventDefault(); sections[Math.max(current - 1, 0)].scrollIntoView()
+    }
+  })
 </script>
 </body>
 </html>
